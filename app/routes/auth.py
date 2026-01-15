@@ -51,7 +51,7 @@ def login_form():
 
 
 @auth_bp.route("/login", methods=["POST"])
-def login():
+def login_submit():
     # Retrieve form data
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "").strip()
