@@ -11,7 +11,6 @@ def home():
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
-    
     # Handle GET request
     if request.method == "GET":
         return render_template("register.html")
@@ -54,7 +53,7 @@ def login():
     flash("Logged in successfully", "success")
     session['user_id'] = user.id
     
-    return redirect(url_for("auth.profile"))
+    return redirect(url_for("auth.personal_profile"))
 
 @auth_bp.route("/profile", methods=["GET"])
 def profile():
@@ -71,6 +70,36 @@ def profile():
         return redirect(url_for("auth.login"))
     
     return render_template("profile.html", user=user)
+
+@auth_bp.route("/profile/<int:user_id>", methods=["GET"])
+def public_profile(user_id):
+    user = User.query.get(user_id)
+    if not user:
+        flash("User not found", "error")
+        return redirect(url_for("auth.home"))
+    return render_template("public_profile.html", user=user)
+
+@auth_bp.route("/me", methods=["GET"])
+def personal_profile():
+    user_id = session.get('user_id')
+    if not user_id:
+        flash("Please log in first", "error")
+        return redirect(url_for("auth.login"))
+    user = User.query.get(user_id)
+    if not user:
+        flash("User not found", "error")
+        return redirect(url_for("auth.login"))
+    return render_template("personal_profile.html", user=user)
+
+@auth_bp.route("/me/edit", methods=["GET", "POST"])
+def edit_profile():
+    # ...existing code...
+    return "Not implemented"
+
+@auth_bp.route("/me/change-password", methods=["GET", "POST"])
+def change_password():
+    # ...existing code...
+    return "Not implemented"
 
 @auth_bp.route("/logout", methods=["GET"])
 def logout():

@@ -15,6 +15,20 @@
     <div class="container">
         <h1>Authentication App</h1>
         <p>Welcome to the authentication application</p>
+
+        <h2>Register Users</h2>
+        {% if users %}
+            <ul class="users-list">
+                {% for user in users %}
+                <li class="user-item">
+                    <span class="user-name">{{ user.fullname }}</span>
+                    <a class="btn btn-primary" href="{{ url_for('auth.public_profile', user_id=user.id) }}">Ver perfil</a>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No registered users</p>
+        {% endif %}
     </div>
     {% endblock %}
 
