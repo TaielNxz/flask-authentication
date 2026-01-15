@@ -2,6 +2,7 @@ from flask import Flask
 from config import DATABASE_URI
 from app.utils.db import db
 from app.routes.auth import auth_bp
+from app.routes.profile import profile_bp
 
 import os
 
@@ -15,5 +16,6 @@ def create_app():
     db.init_app(app)
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(profile_bp)
 
     return app
