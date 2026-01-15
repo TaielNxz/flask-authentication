@@ -20,6 +20,16 @@ def register():
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "").strip()
     
+    # Check for missing fields
+    if not fullname or not email or not password:
+        flash("All fields are required", "error")
+        return redirect(url_for("auth.register"))
+
+    # Check if email already exists
+    if User.query.filter_by(email=email).first():
+        flash("Email already registered", "error")
+        return redirect(url_for("auth.register"))
+    
     try:
         new_user = User(fullname=fullname, email=email, password=password)
         db.session.add(new_user)
@@ -33,7 +43,6 @@ def register():
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
-    
     # Handle GET request
     if request.method == "GET":
         return render_template("login.html")

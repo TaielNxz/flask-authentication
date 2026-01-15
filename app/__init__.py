@@ -1,7 +1,9 @@
 from flask import Flask
+from flask_migrate import Migrate
 from config import DATABASE_URI
 from app.utils.db import db
 from app.routes.auth import auth_bp
+
 import os
 
 def create_app():
@@ -12,6 +14,7 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
     db.init_app(app)
+    migrate = Migrate(app, db)
 
     app.register_blueprint(auth_bp)
 
