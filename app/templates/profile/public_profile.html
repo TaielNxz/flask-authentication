@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}Public Profile{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Public Profile</h1>
+    <div class="profile-card">
+        <div class="profile-avatar">
+            <img src="https://via.placeholder.com/120" alt="Avatar">
+        </div>
+        <div class="profile-info">
+            <h2>{{ user.fullname }}</h2>
+            <div class="info-section">
+                <label>Email:</label>
+                <p>{{ user.email }}</p>
+            </div>
+            <div class="info-section">
+                <label>Member since:</label>
+                <p>{{ user.created_at }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

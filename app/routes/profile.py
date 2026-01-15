@@ -11,22 +11,21 @@ def public_profile(user_id):
         flash("User not found", "error")
         return redirect(url_for("auth.home"))
     
-    return render_template("public_profile.html", user=user)
+    return render_template("profile/public_profile.html", user=user)
 
 @profile_bp.route("/me", methods=["GET"])
-def personal_profile():
+def private_profile():
     # Retrieve user information
     user_id = session.get('user_id')
     if not user_id:
         flash("Please log in first", "error")
         return redirect(url_for("auth.login"))
     
-    
     user = User.query.get(user_id)
     if not user:
         flash("User not found", "error")
         return redirect(url_for("auth.login"))
-    return render_template("personal_profile.html", user=user)
+    return render_template("profile/private_profile.html", user=user)
 
 @profile_bp.route("/me/edit", methods=["GET", "POST"])
 def edit_profile():

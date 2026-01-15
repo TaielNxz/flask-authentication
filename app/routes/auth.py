@@ -13,7 +13,7 @@ def home():
 
 @auth_bp.route("/register", methods=["GET"])
 def register_form():
-    return render_template("register.html")
+    return render_template("auth-forms/register.html")
 
 
 @auth_bp.route("/register", methods=["POST"])
@@ -47,10 +47,10 @@ def register_submit():
 
 @auth_bp.route("/login", methods=["GET"])
 def login_form():
-    return render_template("login.html")
+    return render_template("auth-forms/login.html")
 
 
-@auth_bp.route("/login", methods=["GET", "POST"])
+@auth_bp.route("/login", methods=["POST"])
 def login():
     # Retrieve form data
     email = request.form.get("email", "").strip()
@@ -62,14 +62,14 @@ def login():
     # Validate credentials
     if not user or user.password != password:
         flash("Invalid credentials", "error")
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("auth.login_form"))
 
     flash("Logged in successfully", "success")
 
     # Store user ID in session
     session["user_id"] = user.id
 
-    return redirect(url_for("profile.personal_profile"))  # Changed from auth.personal_profile
+    return redirect(url_for("profile.private_profile"))
 
 
 @auth_bp.route("/logout", methods=["GET"])

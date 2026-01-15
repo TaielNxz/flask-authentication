@@ -1,8 +1,8 @@
 {% extends "layout.html" %}
-{% block title %}Mi perfil{% endblock %}
+{% block title %}My Profile{% endblock %}
 {% block content %}
 <div class="container">
-    <h1>Mi perfil</h1>
+    <h1>My Profile</h1>
     <div class="profile-card">
         <div class="profile-avatar">
             <img src="https://via.placeholder.com/120" alt="Avatar">
@@ -14,21 +14,21 @@
                 <p>{{ user.email }}</p>
             </div>
             <div class="info-section">
-                <label>Miembro desde:</label>
+                <label>Member since:</label>
                 <p>{{ user.created_at }}</p>
             </div>
             <div class="info-section">
-                <label>Teléfono:</label>
+                <label>Phone:</label>
                 <p>{{ user.phone }}</p>
             </div>
             <div class="info-section">
-                <label>Dirección:</label>
+                <label>Address:</label>
                 <p>{{ user.address }}</p>
             </div>
         </div>
         <div class="profile-actions">
-            <a class="btn btn-secondary" href="{{ url_for('profile.edit_profile') }}">Editar perfil</a>
-            <a class="btn btn-secondary" href="{{ url_for('profile.change_password') }}">Cambiar contraseña</a>
+            <a class="btn btn-secondary" href="{{ url_for('profile.edit_profile') }}">Edit Profile</a>
+            <a class="btn btn-secondary" href="{{ url_for('profile.change_password') }}">Change Password</a>
             <a class="btn btn-danger" href="{{ url_for('auth.logout') }}">Logout</a>
         </div>
     </div>

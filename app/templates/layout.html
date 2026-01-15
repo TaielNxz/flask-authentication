@@ -6,16 +6,16 @@
     <title>{% block title %}Authentication App{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/normalize.css') }}">
+    {% block head %}{% endblock %}
 </head>
 <body>
     <nav class="navbar">
         <div class="navbar-container">
             <a href="{{ url_for('auth.home') }}" class="navbar-brand">Auth App</a>
             <ul class="navbar-menu">
-                <li><a href="{{ url_for('auth.home') }}">Home</a></li>
                 <li><a href="{{ url_for('auth.register_form') }}">Register</a></li>
                 <li><a href="{{ url_for('auth.login_form') }}">Login</a></li>
-                <li><a href="{{ url_for('profile.personal_profile') }}">My Profile</a></li>
+                <li><a href="{{ url_for('profile.private_profile') }}">My Profile</a></li>
             </ul>
         </div>
     </nav>
@@ -33,5 +33,6 @@
     </main>
 
     <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,37 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-</head>
-<body>
-    {% extends "layout.html" %}
+{% extends "layout.html" %}
 
-    {% block title %}Home - Authentication App{% endblock %}
+{% block title %}Home Page{% endblock %}
 
-    {% block content %}
-    <div class="container">
-        <h1>Authentication App</h1>
-        <p>Welcome to the authentication application</p>
+{% block content %}
+<div class="container">
+    <h1>Authentication App</h1>
+    <p>Welcome to the authentication application</p>
 
-        <h2>Register Users</h2>
-        {% if users %}
-            <ul class="users-list">
-                {% for user in users %}
-                <li class="user-item">
-                    <span class="user-name">{{ user.fullname }}</span>
-                    <a class="btn btn-primary" href="{{ url_for('profile.public_profile', user_id=user.id) }}">Ver perfil</a>
-                </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>No registered users</p>
-        {% endif %}
-    </div>
-    {% endblock %}
-
-    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
-</body>
-</html>
+    <h2>Register Users</h2>
+    {% if users %}
+        <ul class="users-list">
+            {% for user in users %}
+            <li class="user-item">
+                <span class="user-name">{{ user.fullname }}</span>
+                <a class="btn btn-primary" href="{{ url_for('profile.public_profile', user_id=user.id) }}">View Profile</a>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No registered users</p>
+    {% endif %}
+</div>
+{% endblock %}
