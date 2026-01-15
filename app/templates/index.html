@@ -22,7 +22,7 @@
                 {% for user in users %}
                 <li class="user-item">
                     <span class="user-name">{{ user.fullname }}</span>
-                    <a class="btn btn-primary" href="{{ url_for('auth.public_profile', user_id=user.id) }}">Ver perfil</a>
+                    <a class="btn btn-primary" href="{{ url_for('profile.public_profile', user_id=user.id) }}">Ver perfil</a>
                 </li>
                 {% endfor %}
             </ul>

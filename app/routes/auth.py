@@ -69,7 +69,7 @@ def login():
     # Store user ID in session
     session["user_id"] = user.id
 
-    return redirect(url_for("auth.personal_profile"))
+    return redirect(url_for("profile.personal_profile"))  # Changed from auth.personal_profile
 
 
 @auth_bp.route("/logout", methods=["GET"])
