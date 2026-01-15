@@ -1,4 +1,4 @@
-from flask import Blueprint, request, redirect, url_for, render_template, flash
+from flask import Blueprint, request, redirect, url_for, render_template, flash, session
 from app.models.User import User
 from app.utils.db import db
 
@@ -52,5 +52,28 @@ def login():
         return redirect(url_for("auth.login"))
     
     flash("Logged in successfully", "success")
+    session['user_id'] = user.id
     
+    return redirect(url_for("auth.profile"))
+
+@auth_bp.route("/profile", methods=["GET"])
+def profile():
+    user_id = session.get('user_id')
+    
+    if not user_id:
+        flash("Please log in first", "error")
+        return redirect(url_for("auth.login"))
+    
+    user = User.query.get(user_id)
+    
+    if not user:
+        flash("User not found", "error")
+        return redirect(url_for("auth.login"))
+    
+    return render_template("profile.html", user=user)
+
+@auth_bp.route("/logout", methods=["GET"])
+def logout():
+    session.pop('user_id', None)
+    flash("Logged out successfully", "success")
     return redirect(url_for("auth.home"))
