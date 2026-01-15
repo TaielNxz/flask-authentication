@@ -7,10 +7,16 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
-    <h1>Authentication App</h1>
+    {% extends "layout.html" %}
 
-    <a href="{{ url_for('auth.register') }}">Register</a>
-    <a href="{{ url_for('auth.login') }}">Login</a>
+    {% block title %}Home - Authentication App{% endblock %}
+
+    {% block content %}
+    <div class="container">
+        <h1>Authentication App</h1>
+        <p>Welcome to the authentication application</p>
+    </div>
+    {% endblock %}
 
     <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
 </body>

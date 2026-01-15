@@ -3,22 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register user</title>
+    <title>Register - Authentication App</title>
 </head>
 <body>
-    <h1>Register user</h1>
+    {% extends "layout.html" %}
 
-    <form action="{{ url_for('auth.register') }}" method="POST">
-        <label for="fullname">Full name:</label>
-        <input type="text" id="fullname" name="fullname" required>
+    {% block title %}Register - Authentication App{% endblock %}
 
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" required>
+    {% block content %}
+    <div class="container">
+        <h1>Register user</h1>
+        <form action="{{ url_for('auth.register') }}" method="POST">
+            <label for="fullname">Full name:</label>
+            <input type="text" id="fullname" name="fullname" required>
 
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" required>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
 
-        <button type="submit">Create</button>
-    </form>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Create</button>
+        </form>
+    </div>
+    {% endblock %}
 </body>
 </html>
