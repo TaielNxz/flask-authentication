@@ -1,6 +1,7 @@
-from flask import Blueprint, redirect, url_for, render_template, flash, session, request
+from flask import Blueprint, redirect, url_for, render_template, flash, request
 from app.models.User import User
 from app.utils.db import db
+from app.utils.decorators import inject_user, login_required
 
 profile_bp = Blueprint("profile", __name__)
 
@@ -17,57 +18,26 @@ def public_profile(user_id):
 
 
 @profile_bp.route("/me", methods=["GET"])
-def private_profile():
-    # Retrieve user information
-    user_id = session.get("user_id")
-    if not user_id:
-        flash("Please log in first", "error")
-        return redirect(url_for("auth.login_form"))
-
-    user = User.query.get(user_id)
-    if not user:
-        flash("User not found", "error")
-        return redirect(url_for("auth.login_form"))
+@inject_user
+def private_profile(user):
     return render_template("profile/private_profile.html", user=user)
 
 
 @profile_bp.route("/me/edit", methods=["GET", "POST"])
+@login_required
 def edit_profile():
-    # ...existing code...
     return "Not implemented"
 
 
 @profile_bp.route("/me/change-password", methods=["GET"])
+@login_required
 def change_password_form():
-    # If user is not logged in -> redirect to login
-    user_id = session.get("user_id")
-    if not user_id:
-        flash("Please log in first", "error")
-        return redirect(url_for("auth.login_form"))
-
-    # Else -> render change password form
     return render_template("profile/change_password.html")
 
 
 @profile_bp.route("/me/change-password", methods=["POST"])
-def change_password():
-    
-    # =============================================================================== #
-    # User Authentication
-    # =============================================================================== #
-    
-    # Check if user is logged in
-    user_id = session.get("user_id")
-    if not user_id:
-        flash("Please log in first", "error")
-        return redirect(url_for("auth.login_form"))
-
-    # Check if user exists
-    user = User.query.get(user_id)
-    if not user:
-        flash("User not found", "error")
-        return redirect(url_for("auth.login_form"))
-    
+@inject_user
+def change_password(user):
     # =============================================================================== #
     # Form Data Validation
     # =============================================================================== #
