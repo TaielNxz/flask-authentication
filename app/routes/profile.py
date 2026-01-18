@@ -1,9 +1,16 @@
 from flask import Blueprint, redirect, url_for, render_template, flash, request
+
 from app.models.User import User
 from app.utils.db import db
 from app.utils.decorators import inject_user, login_required
 
+
 profile_bp = Blueprint("profile", __name__)
+
+
+# ============================================================================================================== #
+# Profile Routes
+# ============================================================================================================== #
 
 
 @profile_bp.route("/profile/<int:user_id>", methods=["GET"])
@@ -23,6 +30,11 @@ def private_profile(user):
     return render_template("profile/private_profile.html", user=user)
 
 
+# ============================================================================================================== #
+# Profile editing Routes
+# ============================================================================================================== #
+
+
 @profile_bp.route("/me/edit", methods=["GET"])
 @inject_user
 def edit_profile_form(user):
@@ -32,10 +44,6 @@ def edit_profile_form(user):
 @profile_bp.route("/me/edit", methods=["POST"])
 @inject_user
 def edit_profile(user):
-    # =============================================================================== #
-    # Form Data Validation
-    # =============================================================================== #
-
     # Retrieve form data
     fullname = request.form.get("fullname", "").strip()
     email = request.form.get("email", "").strip()
@@ -53,10 +61,7 @@ def edit_profile(user):
         flash("Email is already taken by another user", "error")
         return redirect(url_for("profile.edit_profile_form"))
 
-    # =============================================================================== #
-    # Update Profile
-    # =============================================================================== #
-
+    # Update user information and Save to database
     try:
         user.fullname = fullname
         user.email = email
@@ -65,6 +70,7 @@ def edit_profile(user):
         db.session.commit()
         flash("Profile updated successfully", "success")
         return redirect(url_for("profile.private_profile"))
+    # Or rollback on error
     except Exception as e:
         db.session.rollback()
         flash(f"Error updating profile: {str(e)}", "error")
@@ -80,10 +86,6 @@ def change_password_form():
 @profile_bp.route("/me/change-password", methods=["POST"])
 @inject_user
 def change_password(user):
-    # =============================================================================== #
-    # Form Data Validation
-    # =============================================================================== #
-
     # Retrieve form data
     current_password = request.form.get("current_password", "").strip()
     new_password = request.form.get("new_password", "").strip()
@@ -95,7 +97,7 @@ def change_password(user):
         return redirect(url_for("profile.change_password_form"))
 
     # Verify if "current password" is correct
-    if user.password != current_password:
+    if not user.check_password(current_password):
         flash("Current password is incorrect", "error")
         return redirect(url_for("profile.change_password_form"))
 
@@ -109,15 +111,13 @@ def change_password(user):
         flash("New password must be different from current password", "error")
         return redirect(url_for("profile.change_password_form"))
 
-    # =============================================================================== #
-    # Update Password
-    # =============================================================================== #
-
+    # Change password and Save to database
     try:
-        user.password = new_password
+        user.set_password(new_password)
         db.session.commit()
         flash("Password changed successfully", "success")
         return redirect(url_for("profile.private_profile"))
+    # Or rollback on error
     except Exception as e:
         db.session.rollback()
         flash(f"Error changing password: {str(e)}", "error")
