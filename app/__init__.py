@@ -2,11 +2,12 @@ from flask import Flask
 from dotenv import load_dotenv
 import os
 from app.utils.db import db
-from app.utils.email import mail
+from flask_mail import Mail
 from app.routes.auth import auth_bp
 from app.routes.profile import profile_bp
 
-# Load environment variables
+# Initialize extensions
+mail = Mail()
 load_dotenv()
 
 def create_app():

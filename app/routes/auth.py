@@ -1,10 +1,16 @@
-from tkinter import Message
 from flask import Blueprint, request, redirect, url_for, render_template, flash, session
 from app.models.User import User
 from app.utils.db import db
-from app.utils.email import send_reset_email, generate_reset_token, verify_reset_token
 from flask_mail import Message
-from app import mail
+import random
+from datetime import datetime, timedelta
+import secrets
+
+from app.utils.mail import (
+    generate_reset_email_body,
+    generate_reset_token,
+    verify_reset_token,
+)
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -64,7 +70,7 @@ def login_submit():
     user = User.query.filter_by(email=email).first()
 
     # Validate credentials
-    if not user or user.password != password:
+    if not user or not user.check_password(password):
         flash("Invalid credentials", "error")
         return redirect(url_for("auth.login_form"))
 
@@ -82,9 +88,11 @@ def logout():
     flash("Logged out successfully", "success")
     return redirect(url_for("auth.home"))
 
+
 # ============================================================================================================== #
 # Password Reset Routes
 # ============================================================================================================== #
+
 
 @auth_bp.route("/forgot-password", methods=["GET"])
 def forgot_password_form():
@@ -93,23 +101,74 @@ def forgot_password_form():
 
 @auth_bp.route("/forgot-password", methods=["POST"])
 def forgot_password_submit():
+    from app import mail
+
     # Retrieve email from form
     email = request.form.get("email", "").strip()
     if not email:
         flash("Email is required", "error")
         return redirect(url_for("auth.forgot_password_form"))
-    
-    # Find user by email
+
+    # Check if user exists
     user = User.query.filter_by(email=email).first()
-    
-    # If user exists, send test email
+
+    # If user exists, generate reset token and send email
     if user:
+        token = generate_reset_token(user.email)
+
+        reset_link = url_for("auth.reset_password_form", token=token, _external=True)
+
         msg = Message(
-            subject="Test Email from Flask",
+            subject="Password Reset Request",
             recipients=[email],
-            body="Test email from password reset.",
+            body=generate_reset_email_body(reset_link),
         )
         mail.send(msg)
-    
-    flash("If that email exists, a password reset link has been sent", "success")
+
+    # Always show success message
+    flash("If that email exists, a password reset link has been sent.", "success")
+
+    return redirect(url_for("auth.login_form"))
+
+
+@auth_bp.route("/reset-password/<token>", methods=["GET"])
+def reset_password_form(token):
+    # Check if token is valid
+    email = verify_reset_token(token)
+    if not email:
+        flash("Invalid or expired reset link", "error")
+        return redirect(url_for("auth.login_form"))
+
+    # Render reset password form
+    return render_template("auth-forms/reset_password.html", token=token)
+
+
+@auth_bp.route("/reset-password/<token>", methods=["POST"])
+def reset_password_submit(token):
+    # Check if token is valid
+    email = verify_reset_token(token)
+    if not email:
+        flash("Invalid or expired reset link", "error")
+        return redirect(url_for("auth.login_form"))
+
+    # Retrieve new password from form
+    new_password = request.form.get("new_password")
+    confirm_password = request.form.get("confirm_password")
+
+    # Check for missing password
+    if not new_password or not confirm_password:
+        flash("Both password fields are required", "error")
+        return redirect(request.url)
+
+    # Check if passwords match
+    if new_password != confirm_password:
+        flash("Passwords do not match", "error")
+        return redirect(request.url)
+
+    # Update user's password
+    user = User.query.filter_by(email=email).first()
+    user.set_password(new_password)  # type: ignore
+    db.session.commit()
+
+    flash("Password reset successful. You can now log in.", "success")
     return redirect(url_for("auth.login_form"))
