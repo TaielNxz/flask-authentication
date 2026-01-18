@@ -1,11 +1,8 @@
 from flask import Blueprint, request, redirect, url_for, render_template, flash, session
+from flask_mail import Message
+
 from app.models.User import User
 from app.utils.db import db
-from flask_mail import Message
-import random
-from datetime import datetime, timedelta
-import secrets
-
 from app.utils.mail import (
     generate_reset_email_body,
     generate_reset_token,
@@ -19,6 +16,11 @@ auth_bp = Blueprint("auth", __name__)
 def home():
     users = User.query.all()
     return render_template("index.html", users=users)
+
+
+# ============================================================================================================== #
+# Registration Routes
+# ============================================================================================================== #
 
 
 @auth_bp.route("/register", methods=["GET"])
@@ -43,16 +45,24 @@ def register_submit():
         flash("Email already registered", "error")
         return redirect(url_for("auth.register_form"))
 
+    # Create new user and Add to database
     try:
         new_user = User(fullname=fullname, email=email, password=password)
         db.session.add(new_user)
         db.session.commit()
         flash("User created successfully", "success")
+
+    # Or rollback on error
     except Exception as e:
         db.session.rollback()
         flash(f"Error creating user: {str(e)}", "error")
 
     return redirect(url_for("auth.home"))
+
+
+# ============================================================================================================== #
+# Login & Logout Routes
+# ============================================================================================================== #
 
 
 @auth_bp.route("/login", methods=["GET"])
@@ -115,9 +125,7 @@ def forgot_password_submit():
     # If user exists, generate reset token and send email
     if user:
         token = generate_reset_token(user.email)
-
         reset_link = url_for("auth.reset_password_form", token=token, _external=True)
-
         msg = Message(
             subject="Password Reset Request",
             recipients=[email],
