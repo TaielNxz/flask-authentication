@@ -92,7 +92,28 @@ def login_submit():
     return redirect(url_for("profile.private_profile"))
 
 
-@auth_bp.route("/logout", methods=["GET"])
+@auth_bp.route("/login/2fa", methods=["GET"])
+def login_2fa_submit():
+    # Placeholder for 2FA login logic
+    flash("2fa login is not implemented yet.", "info")
+    return redirect(url_for("auth.login_form"))
+
+
+@auth_bp.route("/login/google", methods=["GET"])
+def login_google_submit():
+    # Placeholder for Google OAuth login logic
+    flash("Google login is not implemented yet.", "info")
+    return redirect(url_for("auth.login_form"))
+
+
+@auth_bp.route("/login/github", methods=["GET"])
+def login_github_submit():
+    # Placeholder for GitHub OAuth login logic
+    flash("GitHub login is not implemented yet.", "info")
+    return redirect(url_for("auth.login_form"))
+
+
+@auth_bp.route("/logout", methods=["POST"])
 def logout():
     session.pop("user_id", None)
     flash("Logged out successfully", "success")

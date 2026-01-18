@@ -12,7 +12,10 @@
         <label for="password">Password:</label>
         <input type="password" id="password" name="password" required>
 
-        <button type="submit">Enter</button>
+        <button type="submit">login</button>
+        <p><a href="{{ url_for('auth.login_2fa_submit') }}">login with 2FA</a></p>
+        <p><a href="{{ url_for('auth.login_google_submit') }}">login with google</a></p>
+        <p><a href="{{ url_for('auth.login_github_submit') }}">login with github</a></p>
         <p><a href="{{ url_for('auth.forgot_password_form') }}">Forgot your password?</a></p>
     </form>
 </div>
