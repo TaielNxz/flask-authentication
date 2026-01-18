@@ -1,6 +1,10 @@
+from tkinter import Message
 from flask import Blueprint, request, redirect, url_for, render_template, flash, session
 from app.models.User import User
 from app.utils.db import db
+from app.utils.email import send_reset_email, generate_reset_token, verify_reset_token
+from flask_mail import Message
+from app import mail
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -77,3 +81,35 @@ def logout():
     session.pop("user_id", None)
     flash("Logged out successfully", "success")
     return redirect(url_for("auth.home"))
+
+# ============================================================================================================== #
+# Password Reset Routes
+# ============================================================================================================== #
+
+@auth_bp.route("/forgot-password", methods=["GET"])
+def forgot_password_form():
+    return render_template("auth-forms/forgot_password.html")
+
+
+@auth_bp.route("/forgot-password", methods=["POST"])
+def forgot_password_submit():
+    # Retrieve email from form
+    email = request.form.get("email", "").strip()
+    if not email:
+        flash("Email is required", "error")
+        return redirect(url_for("auth.forgot_password_form"))
+    
+    # Find user by email
+    user = User.query.filter_by(email=email).first()
+    
+    # If user exists, send test email
+    if user:
+        msg = Message(
+            subject="Test Email from Flask",
+            recipients=[email],
+            body="Test email from password reset.",
+        )
+        mail.send(msg)
+    
+    flash("If that email exists, a password reset link has been sent", "success")
+    return redirect(url_for("auth.login_form"))
