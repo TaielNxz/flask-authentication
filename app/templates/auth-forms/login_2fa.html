@@ -17,7 +17,7 @@
 
         <div class="two-fa-methods">
             <!-- Email Code -->
-            <form action="{{ url_for('auth.login_2fa_email') }}" method="POST" style="display: inline;">
+            <form action="{{ url_for('auth.send_2fa_email_code') }}" method="POST" style="display: inline;">
                 <button type="submit" class="method-btn">
                     <strong>Email Code</strong>
                     <p>Receive a code via email</p>
@@ -48,6 +48,10 @@
                 <p>YubiKey or similar device</p>
             </button>
         </div>
+
+        <p style="margin-top:16px;">
+          <a href="{{ url_for('auth.login_form') }}">Back to login</a>
+        </p>
     </div>
 
     <style>

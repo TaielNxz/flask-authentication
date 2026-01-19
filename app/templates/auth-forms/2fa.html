@@ -6,12 +6,12 @@
 <div class="container">
   <h1>Enter verification code</h1>
   <p>Check your email for the 6-digit code.</p>
-  <form action="{{ url_for('auth.login_with_2fa_submit') }}" method="POST">
+  <form action="{{ url_for('auth.verify_2fa_code') }}" method="POST">
     <label for="code">Code</label>
     <input id="code" name="code" type="text" pattern="\d{6}" maxlength="6" required autofocus>
     <button type="submit">Verify</button>
   </form>
-  <form action="{{ url_for('auth.login_2fa_email') }}" method="POST" style="margin-top:10px;">
+  <form action="{{ url_for('auth.send_2fa_email_code') }}" method="POST" style="margin-top:10px;">
     <button type="submit">Resend code</button>
   </form>
   <p><a href="{{ url_for('auth.login_form') }}">Back to login</a></p>

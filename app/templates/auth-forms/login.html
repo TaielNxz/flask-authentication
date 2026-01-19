@@ -18,7 +18,7 @@
 
             <!-- Start 2FA flow: overrides form action -->
             <button type="submit"
-                    formaction="{{ url_for('auth.login_start_2fa') }}"
+                    formaction="{{ url_for('auth.initiate_2fa_login') }}"
                     formmethod="post">
                 Login with 2FA
             </button>

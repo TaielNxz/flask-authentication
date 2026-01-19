@@ -86,12 +86,6 @@ def login_submit():
         flash("Invalid credentials", "error")
         return redirect(url_for("auth.login_form"))
 
-    # If 2FA enabled, go to code verification
-    if user.twofa_enabled and user.twofa_secret:
-        session["2fa_user_id"] = user.id
-        flash("Enter your 2FA code", "info")
-        return redirect(url_for("auth.login_with_2fa"))
-
     # Set session and redirect to profile
     session["user_id"] = user.id
     flash("Logged in successfully", "success")
@@ -104,62 +98,82 @@ def login_submit():
 
 
 @auth_bp.route("/login/start-2fa", methods=["POST"])
-def login_start_2fa():
-    # Retrieve form data
+def initiate_2fa_login():
+    """
+    Step 1: Validate user credentials and initialize a 2FA session.
+    This does NOT log the user in yet.
+    """
+    # Retrieve credentials from login form
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "").strip()
+
+    # Look up user by email
     user = User.query.filter_by(email=email).first()
 
     # Validate credentials
     if not user or not user.check_password(password):
         flash("Invalid credentials", "error")
         return redirect(url_for("auth.login_form"))
-    
+
     user.twofa_enabled = True
-    session["user_id"] = user.id
+
+    # Ensure user has 2FA enabled
+    if not getattr(user, "twofa_enabled", False):
+        flash("2FA is not enabled for this account", "error")
+        return redirect(url_for("auth.login_form"))
+
+    # Store temporary 2FA state (user is NOT logged in yet)
     session["2fa_user_id"] = user.id
     session["2fa_method"] = "email"
-    
-    return redirect(url_for("auth.login_with_2fa"))
+
+    # Redirect to 2FA method selection page
+    return redirect(url_for("auth.show_2fa_methods"))
 
 
 @auth_bp.route("/login/2fa", methods=["GET"])
-def login_with_2fa():
-    """Renders the 2FA method selection page (email only for now)."""
+def show_2fa_methods():
+    """
+    Step 2: Show available 2FA methods.
+    Currently only email-based 2FA is supported.
+    """
     return render_template("auth-forms/login_2fa.html")
 
 
 @auth_bp.route("/login/2fa/verify", methods=["GET"])
-def login_with_2fa_verify():
-    """Renders the 2FA code verification page."""
+def show_2fa_verification_form():
+    """
+    Step 3: Render the form where the user enters the 2FA code.
+    """
     if not session.get("2fa_user_id"):
         return redirect(url_for("auth.login_form"))
     return render_template("auth-forms/2fa.html")
 
 
-@auth_bp.route("/login/2fa/email", methods=["POST"])
-def login_2fa_email():
+@auth_bp.route("/login/2fa/email/send", methods=["POST"])
+def send_2fa_email_code():
+    """
+    Step 3.5: Generate and email a 2FA verification code.
+    """
     from app import mail
 
-    # Verify user session
+    # Ensure valid 2FA session
     user_id = session.get("2fa_user_id")
     if not user_id:
         return redirect(url_for("auth.login_form"))
+
     user = User.query.get(user_id)
     if not user:
         flash("Invalid 2FA session", "error")
         return redirect(url_for("auth.login_form"))
 
-    # Generate a 6-digit code
+    # Generate 6-digit secure code
     code = f"{secrets.randbelow(900000) + 100000}"
-    
-    # Use model helper to store hashed code + expiry server-side
+
+    # Store hashed code + expiry in DB
     user.set_twofa_code(code, minutes=15)
-    
-    # Persist to DB
     db.session.commit()
 
-    # Send code via email
+    # Send email with verification code
     msg = Message(
         subject="Your 2FA Code",
         recipients=[user.email],
@@ -168,42 +182,54 @@ def login_2fa_email():
     mail.send(msg)
 
     flash("Code sent to your email", "success")
-    return redirect(url_for("auth.login_with_2fa_verify"))
+    return redirect(url_for("auth.show_2fa_verification_form"))
 
 
 @auth_bp.route("/login/2fa", methods=["POST"])
-def login_with_2fa_submit():
-    
-    # Verify user session
+def verify_2fa_code():
+    """
+    Step 4: Verify submitted 2FA code and complete login.
+    """
+    # Ensure 2FA session exists
     user_id = session.get("2fa_user_id")
     if not user_id:
         return redirect(url_for("auth.login_form"))
     user = User.query.get(user_id)
+
     if not user:
         flash("Invalid 2FA session", "error")
         return redirect(url_for("auth.login_form"))
 
-    # Retrieve entered code
-    entered_code = request.form.get("code", "").strip()
+    # Retrieve user-entered code
+    entered_code = (request.form.get("code") or "").strip()
 
-    # Verify via model (enforces attempts/expiry inside verify_twofa_code)
+    # Only email-based 2FA is supported for now
     if session.get("2fa_method") == "email":
-        ok = user.verify_twofa_code(entered_code)
-        # remember to persist attempts / clear on success
-        if not ok:
-            db.session.commit()  # persist incremented attempts
-            flash("Invalid code. Try again.", "error")
-            return redirect(url_for("auth.login_with_2fa_verify"))
 
-        # success: clear stored code, update last_login, commit and log in
+        # Verify code using model logic (includes expiry + attempt limit)
+        ok = user.verify_twofa_code(entered_code)
+
+        if not ok:
+            db.session.commit()  # persist attempt increment if model does it
+            flash("Invalid code. Try again.", "error")
+            return redirect(url_for("auth.show_2fa_verification_form"))
+
+        # If successful, clear 2FA data and log user in
         user.clear_twofa_code()
         user.last_login = datetime.now(timezone.utc)
         db.session.commit()
+
+        # Clean up session
         session.pop("2fa_user_id", None)
+        session.pop("2fa_method", None)
+
+        # Mark user as authenticated
         session["user_id"] = user.id
+
         flash("2FA verified. Logged in.", "success")
         return redirect(url_for("profile.private_profile"))
 
+    # Fallback (should not normally happen)
     flash("No 2FA method selected", "error")
     return redirect(url_for("auth.login_form"))
 
