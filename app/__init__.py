@@ -3,11 +3,13 @@ from dotenv import load_dotenv
 import os
 from app.utils.db import db
 from flask_mail import Mail
+from flask_login import LoginManager
 from app.routes.auth import auth_bp
 from app.routes.profile import profile_bp
 
 # Initialize extensions
 mail = Mail()
+login_manager = LoginManager()
 load_dotenv()
 
 def create_app():
@@ -37,6 +39,16 @@ def create_app():
     # Initialize extensions
     db.init_app(app)
     mail.init_app(app)
+    login_manager.init_app(app)
+    login_manager.login_view = 'auth.login_form' # type: ignore
+    login_manager.login_message = 'Please log in first'
+    login_manager.login_message_category = 'error'
+
+    # User loader for flask-login
+    @login_manager.user_loader
+    def load_user(user_id):
+        from app.models.User import User
+        return User.query.get(int(user_id))
 
     # Register blueprints
     app.register_blueprint(auth_bp)

@@ -1,12 +1,13 @@
 from app.utils.db import db
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import UserMixin
 import hashlib
 import hmac
 
 MAX_2FA_ATTEMPTS = 5
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     __tablename__ = "users"
 
     # Basic user fields

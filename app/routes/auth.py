@@ -1,9 +1,8 @@
 from flask import Blueprint, request, redirect, url_for, render_template, flash, session
+from flask_login import login_user, logout_user, current_user
 from flask_mail import Message
 from datetime import datetime, timedelta, timezone
 import secrets
-import hmac
-import hashlib
 
 from app.models.User import User
 from app.utils.db import db
@@ -29,6 +28,9 @@ def home():
 
 @auth_bp.route("/register", methods=["GET"])
 def register_form():
+    # Redirect if already logged in
+    if current_user.is_authenticated:
+        return redirect(url_for("profile.private_profile"))
     return render_template("auth-forms/register.html")
 
 
@@ -54,14 +56,17 @@ def register_submit():
         new_user = User(fullname=fullname, email=email, password=password)
         db.session.add(new_user)
         db.session.commit()
-        flash("User created successfully", "success")
+        
+        # Auto-login after successful registration
+        login_user(new_user, remember=True)
+        flash("Account created successfully! Welcome!", "success")
+        return redirect(url_for("profile.private_profile"))
 
     # Or rollback on error
     except Exception as e:
         db.session.rollback()
         flash(f"Error creating user: {str(e)}", "error")
-
-    return redirect(url_for("auth.home"))
+        return redirect(url_for("auth.register_form"))
 
 
 # ============================================================================================================== #
@@ -86,8 +91,8 @@ def login_submit():
         flash("Invalid credentials", "error")
         return redirect(url_for("auth.login_form"))
 
-    # Set session and redirect to profile
-    session["user_id"] = user.id
+    # Log user in with flask-login
+    login_user(user, remember=True)
     flash("Logged in successfully", "success")
     return redirect(url_for("profile.private_profile"))
 
@@ -223,8 +228,8 @@ def verify_2fa_code():
         session.pop("2fa_user_id", None)
         session.pop("2fa_method", None)
 
-        # Mark user as authenticated
-        session["user_id"] = user.id
+        # Log user in with flask-login
+        login_user(user, remember=True)
 
         flash("2FA verified. Logged in.", "success")
         return redirect(url_for("profile.private_profile"))
@@ -255,7 +260,7 @@ def login_github_submit():
 
 @auth_bp.route("/logout", methods=["GET", "POST"])
 def logout():
-    session.pop("user_id", None)
+    logout_user()
     flash("Logged out successfully", "success")
     return redirect(url_for("auth.home"))
 

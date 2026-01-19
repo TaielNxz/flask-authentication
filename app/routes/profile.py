@@ -1,8 +1,8 @@
 from flask import Blueprint, redirect, url_for, render_template, flash, request
+from flask_login import login_required, current_user
 
 from app.models.User import User
 from app.utils.db import db
-from app.utils.decorators import inject_user, login_required
 
 
 profile_bp = Blueprint("profile", __name__)
@@ -25,9 +25,9 @@ def public_profile(user_id):
 
 
 @profile_bp.route("/me", methods=["GET"])
-@inject_user
-def private_profile(user):
-    return render_template("profile/private_profile.html", user=user)
+@login_required
+def private_profile():
+    return render_template("profile/private_profile.html", user=current_user)
 
 
 # ============================================================================================================== #
@@ -36,14 +36,14 @@ def private_profile(user):
 
 
 @profile_bp.route("/me/edit", methods=["GET"])
-@inject_user
-def edit_profile_form(user):
-    return render_template("profile/edit_profile.html", user=user)
+@login_required
+def edit_profile_form():
+    return render_template("profile/edit_profile.html", user=current_user)
 
 
 @profile_bp.route("/me/edit", methods=["POST"])
-@inject_user
-def edit_profile(user):
+@login_required
+def edit_profile():
     # Retrieve form data
     fullname = request.form.get("fullname", "").strip()
     email = request.form.get("email", "").strip()
@@ -57,16 +57,16 @@ def edit_profile(user):
 
     # Verify if email is already taken by another user
     existing_user = User.query.filter_by(email=email).first()
-    if existing_user and existing_user.id != user.id:
+    if existing_user and existing_user.id != current_user.id:
         flash("Email is already taken by another user", "error")
         return redirect(url_for("profile.edit_profile_form"))
 
     # Update user information and Save to database
     try:
-        user.fullname = fullname
-        user.email = email
-        user.phone = phone if phone else None
-        user.address = address if address else None
+        current_user.fullname = fullname
+        current_user.email = email
+        current_user.phone = phone if phone else None
+        current_user.address = address if address else None
         db.session.commit()
         flash("Profile updated successfully", "success")
         return redirect(url_for("profile.private_profile"))
@@ -84,8 +84,8 @@ def change_password_form():
 
 
 @profile_bp.route("/me/change-password", methods=["POST"])
-@inject_user
-def change_password(user):
+@login_required
+def change_password():
     # Retrieve form data
     current_password = request.form.get("current_password", "").strip()
     new_password = request.form.get("new_password", "").strip()
@@ -97,7 +97,7 @@ def change_password(user):
         return redirect(url_for("profile.change_password_form"))
 
     # Verify if "current password" is correct
-    if not user.check_password(current_password):
+    if not current_user.check_password(current_password):
         flash("Current password is incorrect", "error")
         return redirect(url_for("profile.change_password_form"))
 
@@ -113,7 +113,7 @@ def change_password(user):
 
     # Change password and Save to database
     try:
-        user.set_password(new_password)
+        current_user.set_password(new_password)
         db.session.commit()
         flash("Password changed successfully", "success")
         return redirect(url_for("profile.private_profile"))
