@@ -26,19 +26,15 @@ class User(db.Model):
     is_verified = db.Column(db.Boolean, default=False)
     
     # Timestamps (use timezone-aware defaults)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = db.Column(
-        db.DateTime,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+    created_at = db.Column(db.DateTime(timezone=True),default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc),)
     last_login = db.Column(db.DateTime, nullable=True)
 
     # 2FA fields
     twofa_secret = db.Column(db.String(64), nullable=True) # For TOTP secret storage
     twofa_enabled = db.Column(db.Boolean, default=False)  # Is 2FA enabled
     twofa_code_hash = db.Column(db.String(64), nullable=True) # SHA-256 hash of email code
-    twofa_code_expires = db.Column(db.DateTime, nullable=True) # Expiry time for email code
+    twofa_code_expires = db.Column(db.DateTime(timezone=True), nullable=True) # Expiry time for email code
     twofa_code_attempts = db.Column(db.Integer, default=0) # Number of attempts for email code
 
     # Password helpers
@@ -73,10 +69,15 @@ class User(db.Model):
         if self.twofa_code_attempts >= MAX_2FA_ATTEMPTS:
             return False
 
-        # Check expiry
-        if datetime.now(timezone.utc) > self.twofa_code_expires:
-            return False
+        # Convert expiry to timezone-aware for comparison
+        expires = self.twofa_code_expires
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
 
+        # Check expiry
+        if datetime.now(timezone.utc) > expires:
+            return False
+    
         # Calculate the SHA-256 hash of the entered code for secure comparison with stored hash
         attempt_hash = hashlib.sha256(entered_code.encode()).hexdigest()
         
