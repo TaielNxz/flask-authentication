@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "layout.html" %}
+
+    {% block title %}2FA Method - Authentication App{% endblock %}
+
+    {% block content %}
+    <div class="container">
+        <h1>Choose 2FA Method</h1>
+        <p>Select how you want to verify your identity</p>
+
+        <div class="two-fa-methods">
+            <!-- Email Code -->
+            <form action="{{ url_for('auth.login_2fa_email') }}" method="POST" style="display: inline;">
+                <button type="submit" class="method-btn">
+                    <strong>Email Code</strong>
+                    <p>Receive a code via email</p>
+                </button>
+            </form>
+
+            <!-- TOTP (Authenticator app) - Disabled for now -->
+            <button class="method-btn disabled" disabled title="Coming soon">
+                <strong>TOTP (Authenticator)</strong>
+                <p>Google Authenticator, Authy</p>
+            </button>
+
+            <!-- SMS Code - Disabled for now -->
+            <button class="method-btn disabled" disabled title="Coming soon">
+                <strong>SMS Code</strong>
+                <p>Receive a code via text message</p>
+            </button>
+
+            <!-- Push Notification - Disabled for now -->
+            <button class="method-btn disabled" disabled title="Coming soon">
+                <strong>Push Notification</strong>
+                <p>Approve login on your device</p>
+            </button>
+
+            <!-- Hardware Key - Disabled for now -->
+            <button class="method-btn disabled" disabled title="Coming soon">
+                <strong>Hardware Key</strong>
+                <p>YubiKey or similar device</p>
+            </button>
+        </div>
+    </div>
+
+    <style>
+        .two-fa-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .method-btn {
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .method-btn:not(.disabled):hover {
+            border-color: #007bff;
+            background: #f0f8ff;
+        }
+
+        .method-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .method-btn strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .method-btn p {
+            margin: 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+    {% endblock %}
+</body>
+</html>
